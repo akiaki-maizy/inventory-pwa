@@ -18,6 +18,43 @@ const base = process.env.INVENTORY_TEST_URL || 'http://127.0.0.1:8765/inventory-
   assert.equal(await page.locator('#historyBtn').isVisible(),false);
   assert.equal(await page.locator('#orderBtn').isVisible(),false);
   const width=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));assert.ok(width.scroll<=width.client+1,'home horizontal overflow');
+  // Exercise the inventory filters with real master references and user-facing controls.
+  const filterFixture=await page.evaluate(async()=>{
+    const s=(await InventoryDB.getAll('suppliers')).find(x=>x.name==='デモ総合食品卸');
+    const food=await MasterService.saveCategory({name:'テスト 食材'});
+    const ingredient=await MasterService.saveCategory({name:'テスト 調味料',parentId:food.id});
+    const supplies=await MasterService.saveCategory({name:'テスト 消耗品'});
+    const p1=await MasterService.saveProduct({name:'テスト 食材A',supplierId:s.id,categoryId:ingredient.id,expiryManaged:true});
+    const p2=await MasterService.saveProduct({name:'テスト 消耗品B',supplierId:s.id,categoryId:supplies.id,expiryManaged:false});
+    return {supplier:'id:'+s.id,food:'id:'+food.id,supplies:'id:'+supplies.id,p1:p1.name,p2:p2.name};
+  });
+  await page.locator('#inventoryBtn').click();await page.locator('#inventoryView').waitFor({state:'visible'});
+  assert.equal(await page.locator('#inventoryChildFilter').count(),0);
+  await page.locator('#inventorySupplierFilter').selectOption(filterFixture.supplier);
+  await page.locator('#inventoryCategoryFilter').selectOption(filterFixture.food);
+  await page.locator('#inventoryExpiryFilter').selectOption('managed');
+  await page.waitForFunction(name=>document.querySelector('#productList').textContent.includes(name)&&document.querySelectorAll('#productList .list-item').length===1,filterFixture.p1);
+  assert.match(await page.locator('#productList .inventory-product-meta').innerText(),/テスト 食材 ＞ テスト 調味料/);
+  await page.locator('#inventoryExpiryFilter').selectOption('none');
+  await page.waitForFunction(()=>document.querySelector('#productList').textContent.includes('条件に一致する商品はありません'));
+  await page.locator('#inventoryCategoryFilter').selectOption(filterFixture.supplies);
+  await page.waitForFunction(name=>document.querySelector('#productList').textContent.includes(name)&&document.querySelectorAll('#productList .list-item').length===1,filterFixture.p2);
+  await page.locator('#inventoryResetFilters').click();await page.waitForFunction(()=>document.querySelectorAll('#productList .list-item').length>2);
+  await page.locator('#inventorySearch').fill('テスト');
+  await page.waitForFunction(()=>document.querySelectorAll('#productList .list-item').length===2);
+  await page.locator('#inventorySort').selectOption('expiryNone');
+  await page.waitForFunction(name=>document.querySelector('#productList .list-item strong').textContent===name,filterFixture.p2);
+  await page.locator('#inventorySort').selectOption('expiryManaged');
+  await page.waitForFunction(name=>document.querySelector('#productList .list-item strong').textContent===name,filterFixture.p1);
+  await page.locator('#inventorySearch').fill('デモ総合食品卸');
+  await page.waitForFunction(()=>document.querySelectorAll('#productList .list-item').length>2);
+  const filterWidth=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));assert.ok(filterWidth.scroll<=filterWidth.client+1,'inventory horizontal overflow');
+  await page.locator('#homeBtn').click();await page.locator('#homeView').waitFor({state:'visible'});
+  await page.locator('#locationList .location-link').filter({hasText:'冷蔵庫'}).click();
+  await page.waitForFunction(()=>document.querySelector('#inventoryRootFilter').value&&document.querySelector('#productList').textContent.includes('デモ マヨネーズ'));
+  assert.equal(await page.locator('#inventorySupplierFilter').inputValue(),'');
+  assert.equal(await page.locator('#inventorySearch').inputValue(),'');
+  await page.locator('#homeBtn').click();await page.locator('#homeView').waitFor({state:'visible'});
   await page.locator('#stocktakeBtn').click();await page.locator('#stocktakeView').waitFor({state:'visible'});
   const shelf=await page.evaluate(async()=>{const locations=await InventoryDB.getAll('locations');return locations.find(l=>l.name==='上段').id;});
   await page.locator('#stocktakeLocation').selectOption(shelf);
@@ -68,7 +105,7 @@ const base = process.env.INVENTORY_TEST_URL || 'http://127.0.0.1:8765/inventory-
   await page.locator('#stocktakeBtn').click();await page.locator('#stocktakeView').waitFor({state:'visible'});
   await page.locator('#stocktakeLocation').selectOption(shelf);await page.locator('#stocktakePanel').waitFor({state:'visible'});
   assert.ok(await page.locator('.count-row').count()>0,'offline stocktake rows missing');
-  assert.deepEqual(errors,[]);console.log('PASS: mobile navigation, stocktake, draft resume, completion, master deletion, backup verification, offline PWA');
+  assert.deepEqual(errors,[]);console.log('PASS: mobile navigation, inventory filtering/sorting, stocktake, draft resume, completion, master deletion, backup verification, offline PWA');
   await context.close();
  }finally{await browser.close();}
 })().catch(e=>{console.error(e);process.exitCode=1;});
