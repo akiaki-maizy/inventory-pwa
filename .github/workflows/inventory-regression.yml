@@ -1,0 +1,37 @@
+name: Inventory PWA regression
+on:
+  push:
+    paths:
+      - 'v2/**'
+      - 'tests/**'
+      - '.github/workflows/inventory-regression.yml'
+  pull_request:
+    paths:
+      - 'v2/**'
+      - 'tests/**'
+      - '.github/workflows/inventory-regression.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install browser test dependencies
+        run: |
+          npm install --no-save --package-lock=false playwright@1.62.1
+          npx playwright install --with-deps chromium
+      - name: Syntax check
+        run: for f in v2/*.js tests/*.cjs; do node --check "$f"; done
+      - name: Browser tests
+        run: |
+          mkdir -p "${RUNNER_TEMP}/inventory-site"
+          ln -s "${GITHUB_WORKSPACE}" "${RUNNER_TEMP}/inventory-site/inventory-pwa"
+          python3 -m http.server 8765 --bind 127.0.0.1 -d "${RUNNER_TEMP}/inventory-site" > /tmp/inventory-server.log 2>&1 &
+          for i in {1..30}; do curl -fsS http://127.0.0.1:8765/inventory-pwa/v2/ >/dev/null && break; sleep 1; done
+          node tests/browser-regression.cjs

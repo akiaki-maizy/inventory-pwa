@@ -1,10 +1,10 @@
 'use strict';
-const CACHE='inventory-pwa-v2-shell-20261019a';
+const CACHE='inventory-pwa-v2-shell-20261221b';
 const SHELL=[
   './','./index.html','./manual.html','./device-check.html','./style.css','./manifest.webmanifest',
-  './db.js','./inventory-service.js','./master-service.js','./backup-service.js','./migration-service.js',
+  './db.js','./inventory-service.js','./master-service.js','./master-delete.js','./stocktake-service.js','./backup-service.js','./backup-health.js','./backup-health-ui.js','./migration-service.js',
   './app.js','./product-master-ui.js','./order-ui.js','./master-management.js','./product-master-transfer.js','./data-management.js','./receive-input-guard.js',
-  './jan-scanner-v2.js','./date-wheel-v2.js','./work-session.js','./location-sort-v2.js','./csv-export-v2.js','./csv-export-ui-v2.js','./update-manager.js',
+  './jan-scanner-v2.js','./date-wheel-v2.js','./work-session.js','./stocktake-ui.js','./location-sort-v2.js','./csv-export-v2.js','./csv-export-ui-v2.js','./update-manager.js',
   '../icon-192.png','../icon-512.png'
 ];
 self.addEventListener('install',event=>{
