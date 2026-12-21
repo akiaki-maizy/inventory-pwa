@@ -74,3 +74,11 @@ button:disabled{opacity:.45;cursor:not-allowed}.zero-stock-item{border-color:#d9
 .stocktake-save-actions{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
 .stocktake-save-actions button{min-width:0;white-space:normal}
 @media(max-width:560px){.stocktake-save-actions{grid-template-columns:1fr}.stocktake-cycle .stocktake-summary{flex-wrap:wrap}}
+
+/* 商品検索は入力欄を広く、絞り込みをコンパクトに配置する。 */
+.inventory-product-filters{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:10px}
+.inventory-product-filters .inventory-search-field{grid-column:1/-1}
+.inventory-product-filters label,.inventory-product-filters button{min-width:0}
+.inventory-product-filters>button{min-height:46px}
+.inventory-product-meta{overflow-wrap:anywhere}
+@media(max-width:560px){.inventory-product-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.inventory-product-filters label{margin:0;font-size:.85rem}.inventory-product-filters .search-with-button{flex-wrap:nowrap;align-items:stretch}.inventory-product-filters .search-with-button input{min-width:0}.inventory-product-filters .search-with-button button{width:auto;margin-top:5px;font-size:.8rem}.inventory-product-filters select{padding:9px 6px}.inventory-product-filters>button{font-size:.85rem;align-self:end}}

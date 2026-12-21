@@ -28,10 +28,10 @@
 <label><input type="checkbox">メイン機で結果プレビュー後に確定反映できる</label>
 <label><input type="checkbox">同じ結果を再読込すると二重取込を拒否する</label>
 </section>
-<section class="card manual"><h2>ホーム・棚卸し改善 実機確認</h2><label><input type="checkbox">ホームから入荷・在庫、賞味期限、場所別棚卸しを開ける</label><label><input type="checkbox">履歴・発注はメニューから開ける</label><label><input type="checkbox">棚卸しでケース・バラを入力し、別保管場所の在庫が変化しない</label><label><input type="checkbox">未入力行が変更されず、0入力だけが明示的な在庫0となる</label><label><input type="checkbox">デモ環境で停止済み・未参照のマスタだけを削除できる</label><label><input type="checkbox">オンライン更新の後、オフラインで棚卸しを開ける</label><label><input type="checkbox">中断保存した棚卸しをアプリ再起動後に再開でき、確定前は在庫が変化しない</label><label><input type="checkbox">場所完了後、在庫変更で再確認に戻る</label><label><input type="checkbox">バックアップ出力とJSON検証ができ、診断は在庫を書き換えない</label></section><p class="note">診断票 20261221b。チェック状態は保存しません。</p>
+<section class="card manual"><h2>ホーム・棚卸し改善 実機確認</h2><label><input type="checkbox">ホームから入荷・在庫、賞味期限、場所別棚卸しを開ける</label><label><input type="checkbox">履歴・発注はメニューから開ける</label><label><input type="checkbox">棚卸しでケース・バラを入力し、別保管場所の在庫が変化しない</label><label><input type="checkbox">未入力行が変更されず、0入力だけが明示的な在庫0となる</label><label><input type="checkbox">デモ環境で停止済み・未参照のマスタだけを削除できる</label><label><input type="checkbox">オンライン更新の後、オフラインで棚卸しを開ける</label><label><input type="checkbox">中断保存した棚卸しをアプリ再起動後に再開でき、確定前は在庫が変化しない</label><label><input type="checkbox">場所完了後、在庫変更で再確認に戻る</label><label><input type="checkbox">バックアップ出力とJSON検証ができ、診断は在庫を書き換えない</label></section><section class="card manual"><h2>入荷・在庫の検索・並べ替え</h2><label><input type="checkbox">取引先・分類・賞味期限管理を組み合わせて絞り込める</label><label><input type="checkbox">親分類を選ぶと配下の商品も表示される</label><label><input type="checkbox">取引先順・分類順・賞味期限管理の有無で並べ替えられる</label><label><input type="checkbox">ホームから保管場所を選ぶとその場所の在庫が表示される</label></section><p class="note">診断票 20261221c。チェック状態は保存しません。</p>
 </main>
 <script>
-const EXPECTED='20261221b';
+const EXPECTED='20261221c';
 const checks=document.getElementById('checks'),summary=document.getElementById('summary'),detail=document.getElementById('detail');
 function row(name,status,text){const e=document.createElement('div');e.className='row';const a=document.createElement('span'),b=document.createElement('span');a.textContent=name;b.textContent=text;b.className=status;e.append(a,b);checks.appendChild(e);return status==='ok';}
 async function diagnose(){

@@ -28,6 +28,8 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Syntax check
         run: for f in v2/*.js tests/*.cjs; do node --check "$f"; done
+      - name: Inventory list pure logic tests
+        run: node tests/inventory-filters.cjs
       - name: Browser tests
         run: |
           mkdir -p "${RUNNER_TEMP}/inventory-site"
