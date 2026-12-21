@@ -41,3 +41,36 @@ button:disabled{opacity:.45;cursor:not-allowed}.zero-stock-item{border-color:#d9
 @media(max-width:560px){.product-master-preview-list .list-item{display:block}.product-master-preview-list .list-item label{margin-top:8px;min-width:0}}
 
 .duplicate-master-item{border-color:#d9a441;background:#fffaf0}
+
+/* Location-first stocktake and daily work home */
+.home-primary,.home-expiry{padding:12px}
+.home-nav{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;min-height:54px;text-align:left;font-size:1.12rem}
+.home-count{font-size:.78rem;font-weight:600;white-space:normal}
+.home-count.has-warning{color:#a3211b}
+.expiry-preview{margin:12px 4px 0}.expiry-preview>summary{cursor:pointer;font-size:.85rem;color:#555}.expiry-preview .list{margin-top:10px}
+.inventory-add{margin:0 0 14px}
+.master-delete-action{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px;border-top:1px solid #ddd;padding-top:10px}
+.manage-item:has(>.master-delete-action){flex-wrap:wrap}.manage-item>.master-delete-action{flex-basis:100%}
+.stocktake-summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0}
+.count-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;align-items:center}
+.count-product{min-width:0;overflow-wrap:anywhere}
+.count-entered{border-color:#588653;background:#f4faf3}
+.count-inputs{display:flex;flex-wrap:wrap;gap:6px;align-items:flex-end;justify-content:flex-end}
+.count-inputs label{flex:1 1 64px;min-width:0;max-width:126px;margin:0;font-size:.82rem}
+.count-inputs input{padding:10px 8px}
+.count-date{font-size:.82rem;margin:6px 0 0;max-width:215px}.count-date input{padding:8px}
+.stocktake-add{margin:16px 0;border-top:1px solid #ddd;padding-top:8px}.stocktake-add label{margin-top:4px}
+.stocktake-footer{margin-top:14px;padding:12px 0 0;border-top:1px solid #ddd}
+.stocktake-footer button{width:100%;min-height:48px}
+@media (max-width:560px){.count-row{grid-template-columns:1fr;gap:6px}.count-inputs{justify-content:flex-start}.count-inputs label{max-width:110px}.home-nav{font-size:1.05rem}}
+
+/* Backup health, and per-location stocktake progress */
+.diagnosis-example{display:block;margin:3px 0 5px 1em;overflow-wrap:anywhere}
+.stocktake-cycle{border:1px solid #d7dce5;border-radius:10px;padding:12px;background:#f7f9fc}
+.stocktake-cycle progress{width:100%;height:12px;accent-color:#2457c5}
+.stocktake-cycle summary{cursor:pointer;font-weight:600}
+.cycle-location{display:flex;justify-content:space-between;gap:8px;text-align:left;align-items:center;flex-wrap:wrap}
+.cycle-location small{font-size:.76rem}.count-confirmed{border-color:#a4c7b0}.count-confirmed .ok-text{font-weight:700}
+.stocktake-save-actions{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.stocktake-save-actions button{min-width:0;white-space:normal}
+@media(max-width:560px){.stocktake-save-actions{grid-template-columns:1fr}.stocktake-cycle .stocktake-summary{flex-wrap:wrap}}

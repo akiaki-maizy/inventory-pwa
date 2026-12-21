@@ -37,7 +37,7 @@ async function render(){
  show('orderView');
 }
 function init(){
- $('orderBtn')?.addEventListener('click',render);
+ $('orderBtn')?.addEventListener('click',()=>{const menu=document.querySelector('.header-menu');if(menu)menu.open=false;render();});
  $('orderSearch')?.addEventListener('input',render);
  $('orderRange')?.addEventListener('change',render);
 }
