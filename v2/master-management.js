@@ -22,7 +22,27 @@ function message(text){const e=$('toast');e.textContent=text;e.classList.add('sh
 function locationPath(id,locations){const loc=locations.find(x=>x.id===id);if(!loc)return'保管場所未設定';const parent=locations.find(x=>x.id===loc.parentId);return parent?parent.name+' ＞ '+loc.name:loc.name;}
 function productStock(p,lots){return lots.filter(l=>l.productId===p.id).reduce((s,l)=>s+Number(l.qty||0),0);}
 function productLocationSummary(p,lots,locations){const map=new Map();for(const l of lots){if(l.productId!==p.id||Number(l.qty||0)<=0)continue;map.set(l.locationId,(map.get(l.locationId)||0)+Number(l.qty||0));}const entries=[...map.entries()].sort((a,b)=>locationPath(a[0],locations).localeCompare(locationPath(b[0],locations),'ja'));if(!entries.length)return'在庫0';const parts=entries.map(([id,qty])=>locationPath(id,locations)+' '+InventoryService.formatQty(qty,p.casePack));const total=entries.reduce((s,x)=>s+x[1],0);return entries.length>1?'総在庫 '+InventoryService.formatQty(total,p.casePack)+' / '+parts.join(' / '):parts[0];}
-async function openLocationEdit(id){const locations=await InventoryDB.getAll('locations'),loc=locations.find(x=>x.id===id);if(!loc)return;document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!=='locationView'));$('locationFormTitle').textContent='保管場所の編集';$('locationName').value=loc.name||'';$('locationNumber').value=loc.displayNumber??'';const parent=$('locationParent');parent.innerHTML='<option value="">なし（大分類）</option>'+locations.filter(x=>x.id!==id&&x.active!==false&&!x.parentId).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');parent.value=loc.parentId||'';const btn=$('saveLocationBtn'),oldHandler=btn.onclick;btn.onclick=async()=>{try{await MasterService.saveLocation({id:loc.id,name:$('locationName').value,parentId:parent.value||null,displayNumber:$('locationNumber').value,order:loc.order});message('保管場所を更新しました');btn.onclick=oldHandler;showManage();await render();}catch(e){message(e.message);}};window.scrollTo(0,0);}
+async function openLocationEdit(id=null){
+ window.WorkflowNav.remember('locationView');
+ const locations=await InventoryDB.getAll('locations'),loc=id?locations.find(x=>x.id===id):null;
+ if(id&&!loc)return;
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('hidden',v.id!=='locationView'));
+ $('locationFormTitle').textContent=loc?'保管場所の編集':'保管場所の登録';
+ $('locationName').value=loc?.name||'';$('locationNumber').value=loc?.displayNumber??'';
+ const parent=$('locationParent');
+ parent.innerHTML='<option value="">なし（大分類）</option>'+locations.filter(x=>x.id!==id&&x.active!==false&&!x.parentId).map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('');
+ parent.value=loc?.parentId||'';
+ const btn=$('saveLocationBtn');
+ btn.onclick=async()=>{
+  if(btn.disabled)return;btn.disabled=true;
+  try{
+   await MasterService.saveLocation({id:loc?.id,name:$('locationName').value,parentId:parent.value||null,displayNumber:$('locationNumber').value,order:loc?.order});
+   message(loc?'保管場所を更新しました':'保管場所を保存しました');
+   await window.WorkflowNav.returnFrom('locationView',true);
+  }catch(e){message(e.message);}finally{btn.disabled=false;}
+ };
+ window.scrollTo(0,0);
+}
 function renderProducts(){
  if(!cached)return;
  const{products,locations,lots}=cached,qRaw=String($('manageProductSearch')?.value||'').trim().toLowerCase(),mode=$('manageProductFilter')?.value||'all';
@@ -43,7 +63,7 @@ function renderProducts(){
   e.className='list-item manage-item'+(qty===0&&active?' zero-stock-item':'');
   const badges=[active?'使用中':'使用停止中',p.expiryManaged===false?'期限なし':'期限管理',`定数 ${Number(p.orderTargetQty||0)}個`];
   e.innerHTML=`<details class="master-actions"><summary><div><strong>${esc(p.name)}${p.spec?' / '+esc(p.spec):''}</strong><small class="${qty===0&&active?'error-text':''}">${esc(actual)}${p.casePack>1?' / 1ケース '+p.casePack+'個':''}</small><small>標準：${esc(standard)}${p.jan?' / JAN '+esc(p.jan):''} / ${esc(badges.join(' / '))}</small></div></summary><div class="item-actions"><button class="small-btn stock-btn secondary">在庫・使用</button><button class="small-btn receive-btn">入荷</button><button class="small-btn history-btn secondary">履歴</button><button class="small-btn edit-btn secondary">編集</button><button class="small-btn toggle-btn ${active?'danger-btn':'secondary'}">${active?'使用停止':'再開'}</button></div></details>`;
-  e.querySelector('.stock-btn').onclick=()=>window.InventoryApp?.openStock?.(p);
+  e.querySelector('details').dataset.navKey='product:'+p.id;e.querySelector('.stock-btn').onclick=()=>window.InventoryApp?.openStock?.(p);
   const receive=e.querySelector('.receive-btn');receive.disabled=!active;receive.title=active?'':'使用再開後に入荷できます';receive.onclick=()=>active&&window.InventoryApp?.openReceive?.(p);
   e.querySelector('.history-btn').onclick=()=>window.InventoryApp?.openHistoryForProduct?.(p);
   e.querySelector('.edit-btn').onclick=()=>window.ProductMasterUI?.openProduct(p.id);
@@ -72,5 +92,5 @@ $('manageProductFilter')?.addEventListener('change',renderProducts);
 $('addSupplierBtn').onclick=async()=>{try{await MasterService.saveSupplier({name:$('newSupplierName').value});$('newSupplierName').value='';message('仕入先を追加しました');await render();}catch(e){message(e.message);}};
 $('addCategoryBtn').onclick=async()=>{try{await MasterService.saveCategory({name:$('newCategoryName').value,parentId:$('newCategoryParent').value||null});$('newCategoryName').value='';message('分類を追加しました');await render();}catch(e){message(e.message);}};
 $('manageBtn').onclick=async()=>{const m=document.querySelector('.header-menu');if(m)m.open=false;showManage();await render();};
-window.MasterManagement={render,renderProducts};
+window.MasterManagement={render,renderProducts,openLocationEdit};
 })();

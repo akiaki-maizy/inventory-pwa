@@ -1,5 +1,5 @@
 'use strict';
-const CACHE='inventory-pwa-v2-shell-20261221c';
+const CACHE='inventory-pwa-v2-shell-20261223a';
 const SHELL=[
   './','./index.html','./manual.html','./device-check.html','./style.css','./manifest.webmanifest',
   './db.js','./inventory-service.js','./master-service.js','./master-delete.js','./stocktake-service.js','./backup-service.js','./backup-health.js','./backup-health-ui.js','./migration-service.js',
